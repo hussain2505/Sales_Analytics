@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">Product Module</span>
+    <h1 class="page-title">Products</h1>
+  </div>
+  <a href="{{ url_for('product.add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Product</a>
+</div>
+
+<div class="panel">
+  <form method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Search by name or category" value="{{ search }}">
+    <select name="category" class="form-select">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.category }}" {{ 'selected' if cat.category == selected_category else '' }}>{{ cat.category }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filter</button>
+    {% if search or selected_category %}<a href="{{ url_for('product.index') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </form>
+
+  {% if products %}
+  <div class="table-responsive">
+    <table class="table data-table">
+      <thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr class="{{ 'row-warning' if p.stock <= 10 else '' }}">
+          <td class="num">{{ p.product_id }}</td>
+          <td>{{ p.product_name }}</td>
+          <td>{{ p.category or '—' }}</td>
+          <td class="num">{{ p.price|currency }}</td>
+          <td class="num">
+            {{ p.stock }}
+            {% if p.stock <= 10 %}<span class="stock-badge">Low</span>{% endif %}
+          </td>
+          <td class="text-end actions-cell">
+            <a href="{{ url_for('product.edit', product_id=p.product_id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('product.delete', product_id=p.product_id) }}" class="d-inline" onsubmit="return confirm('Delete this product?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty-note">No products found.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Record Sale{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">Sales Module</span>
+    <h1 class="page-title">Record Sale</h1>
+  </div>
+</div>
+
+<div class="panel form-panel">
+  <form method="POST" id="saleForm">
+    <div class="mb-3">
+      <label class="form-label">Customer *</label>
+      <select name="customer_id" id="customerSelect" class="form-select" required>
+        <option value="">-- Select Customer --</option>
+        {% for c in customers %}
+        <option value="{{ c.customer_id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Product *</label>
+      <select name="product_id" id="productSelect" class="form-select" required>
+        <option value="">-- Select Product --</option>
+        {% for p in products %}
+        <option value="{{ p.product_id }}" data-price="{{ p.price }}" data-stock="{{ p.stock }}">{{ p.product_name }} (Stock: {{ p.stock }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Quantity *</label>
+        <input type="number" min="1" name="quantity" id="quantityInput" class="form-control" required>
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Unit Price (₹)</label>
+        <input type="text" id="unitPriceDisplay" class="form-control" readonly placeholder="0.00">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Total (₹)</label>
+        <input type="text" id="totalDisplay" class="form-control" readonly placeholder="0.00">
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Sale Date *</label>
+        <input type="date" name="sale_date" class="form-control" value="{{ today }}" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Payment Method *</label>
+        <select name="payment_method" class="form-select" required>
+          {% for pm in payment_methods %}
+          <option value="{{ pm }}">{{ pm }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <p id="stockHint" class="form-hint"></p>
+    <button type="submit" class="btn btn-primary">Save Sale</button>
+    <a href="{{ url_for('sales.index') }}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const productSelect = document.getElementById('productSelect');
+  const quantityInput = document.getElementById('quantityInput');
+  const unitPriceDisplay = document.getElementById('unitPriceDisplay');
+  const totalDisplay = document.getElementById('totalDisplay');
+  const stockHint = document.getElementById('stockHint');
+
+  function recalc() {
+    const opt = productSelect.options[productSelect.selectedIndex];
+    const price = opt && opt.dataset.price ? parseFloat(opt.dataset.price) : 0;
+    const stock = opt && opt.dataset.stock ? parseInt(opt.dataset.stock) : null;
+    const qty = parseInt(quantityInput.value) || 0;
+
+    unitPriceDisplay.value = price ? price.toFixed(2) : '';
+    totalDisplay.value = price ? (price * qty).toFixed(2) : '';
+
+    if (stock !== null && opt.value) {
+      quantityInput.max = stock;
+      stockHint.textContent = `Available stock: ${stock} unit(s)`;
+    } else {
+      stockHint.textContent = '';
+    }
+  }
+
+  productSelect.addEventListener('change', recalc);
+  quantityInput.addEventListener('input', recalc);
+</script>
+{% endblock %}

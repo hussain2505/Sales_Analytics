@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if customer else 'Add' }} Customer{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">Customer Module</span>
+    <h1 class="page-title">{{ 'Edit' if customer else 'Add' }} Customer</h1>
+  </div>
+</div>
+
+<div class="panel form-panel">
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Name *</label>
+      <input type="text" name="name" class="form-control" value="{{ customer.name if customer else '' }}" required autofocus>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" value="{{ customer.email if customer else '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input type="text" name="phone" class="form-control" value="{{ customer.phone if customer else '' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Address</label>
+      <textarea name="address" class="form-control" rows="3">{{ customer.address if customer else '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">{{ 'Update' if customer else 'Save' }} Customer</button>
+    <a href="{{ url_for('customer.index') }}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

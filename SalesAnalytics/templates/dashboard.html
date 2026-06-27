@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">Overview</span>
+    <h1 class="page-title">Dashboard</h1>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card accent-indigo">
+    <span class="stat-label">Total Sales</span>
+    <span class="stat-value">{{ stats.total_sales|currency }}</span>
+  </div>
+  <div class="stat-card accent-teal">
+    <span class="stat-label">Today's Sales</span>
+    <span class="stat-value">{{ stats.today_sales|currency }}</span>
+  </div>
+  <div class="stat-card accent-amber">
+    <span class="stat-label">Weekly Sales</span>
+    <span class="stat-value">{{ stats.weekly_sales|currency }}</span>
+  </div>
+  <div class="stat-card accent-violet">
+    <span class="stat-label">Monthly Sales</span>
+    <span class="stat-value">{{ stats.monthly_sales|currency }}</span>
+  </div>
+  <div class="stat-card accent-slate">
+    <span class="stat-label">Customers</span>
+    <span class="stat-value">{{ stats.total_customers }}</span>
+  </div>
+  <div class="stat-card accent-slate">
+    <span class="stat-label">Products</span>
+    <span class="stat-value">{{ stats.total_products }}</span>
+  </div>
+  <div class="stat-card accent-slate">
+    <span class="stat-label">Orders</span>
+    <span class="stat-value">{{ stats.total_orders }}</span>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h2 class="panel-title">Recent Sales</h2>
+      {% if recent_sales %}
+      <div class="table-responsive">
+        <table class="table data-table">
+          <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Payment</th></tr></thead>
+          <tbody>
+          {% for s in recent_sales %}
+            <tr>
+              <td>{{ s.sale_date }}</td>
+              <td>{{ s.customer_name }}</td>
+              <td>{{ s.product_name }}</td>
+              <td class="num">{{ s.quantity }}</td>
+              <td class="num">{{ s.total|currency }}</td>
+              <td><span class="pill">{{ s.payment_method }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="empty-note">No sales recorded yet. <a href="{{ url_for('sales.add') }}">Record your first sale</a>.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2 class="panel-title">Low Stock Alerts</h2>
+      {% if low_stock %}
+      <ul class="alert-list">
+        {% for p in low_stock %}
+        <li>
+          <span>{{ p.product_name }}</span>
+          <span class="stock-badge">{{ p.stock }} left</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p class="empty-note">All products are sufficiently stocked.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

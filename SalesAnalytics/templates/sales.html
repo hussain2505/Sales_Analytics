@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">Sales Module</span>
+    <h1 class="page-title">Sales</h1>
+  </div>
+  <a href="{{ url_for('sales.add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Record Sale</a>
+</div>
+
+<div class="panel">
+  <form method="GET" class="filter-bar">
+    <div class="filter-field">
+      <label class="form-label">From</label>
+      <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+    </div>
+    <div class="filter-field">
+      <label class="form-label">To</label>
+      <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+    </div>
+    <div class="filter-field">
+      <label class="form-label">Customer</label>
+      <select name="customer_id" class="form-select">
+        <option value="">All</option>
+        {% for c in customers %}
+        <option value="{{ c.customer_id }}" {{ 'selected' if filters.customer_id == c.customer_id|string else '' }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label class="form-label">Product</label>
+      <select name="product_id" class="form-select">
+        <option value="">All</option>
+        {% for p in products %}
+        <option value="{{ p.product_id }}" {{ 'selected' if filters.product_id == p.product_id|string else '' }}>{{ p.product_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label class="form-label">Payment</label>
+      <select name="payment_method" class="form-select">
+        <option value="">All</option>
+        {% for pm in payment_methods %}
+        <option value="{{ pm }}" {{ 'selected' if filters.payment_method == pm else '' }}>{{ pm }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel"></i> Filter</button>
+      <a href="{{ url_for('sales.index') }}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+  </form>
+
+  {% if sales %}
+  <div class="table-responsive">
+    <table class="table data-table">
+      <thead><tr><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Payment</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td>{{ s.sale_date }}</td>
+          <td>{{ s.customer_name }}</td>
+          <td>{{ s.product_name }}</td>
+          <td class="num">{{ s.quantity }}</td>
+          <td class="num">{{ s.price|currency }}</td>
+          <td class="num">{{ s.total|currency }}</td>
+          <td><span class="pill">{{ s.payment_method }}</span></td>
+          <td class="text-end actions-cell">
+            <form method="POST" action="{{ url_for('sales.delete', sale_id=s.sale_id) }}" class="d-inline" onsubmit="return confirm('Delete this sale? Stock will be restored.');">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty-note">No sales found for the selected filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

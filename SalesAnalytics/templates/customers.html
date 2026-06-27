@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">Customer Module</span>
+    <h1 class="page-title">Customers</h1>
+  </div>
+  <a href="{{ url_for('customer.add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Customer</a>
+</div>
+
+<div class="panel">
+  <form method="GET" class="search-bar">
+    <input type="text" name="q" class="form-control" placeholder="Search by name, email or phone" value="{{ search }}">
+    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i> Search</button>
+    {% if search %}<a href="{{ url_for('customer.index') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+  </form>
+
+  {% if customers %}
+  <div class="table-responsive">
+    <table class="table data-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td class="num">{{ c.customer_id }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td>{{ c.phone or '—' }}</td>
+          <td>{{ c.address or '—' }}</td>
+          <td class="text-end actions-cell">
+            <a href="{{ url_for('customer.edit', customer_id=c.customer_id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{{ url_for('customer.delete', customer_id=c.customer_id) }}" class="d-inline" onsubmit="return confirm('Delete this customer?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty-note">No customers found{% if search %} for "{{ search }}"{% endif %}.</p>
+  {% endif %}
+</div>
+{% endblock %}

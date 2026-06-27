@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>
+      <h1>SalesAnalytics</h1>
+      <p>Sign in to your dashboard</p>
+    </div>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Sign In</button>
+    </form>
+    <p class="login-hint">Default login &mdash; username: <code>admin</code> &nbsp;password: <code>admin123</code></p>
+  </div>
+</div>
+{% endblock %}
